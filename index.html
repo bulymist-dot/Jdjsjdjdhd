@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XVIDEOS2 Mobile</title>
+    <style>
+        :root {
+            --fundo: #000;
+            --topo: #1b1b1b;
+            --destaque: #ff9000;
+            --texto: #ccc;
+            --branco: #fff;
+            --borda: #222;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--fundo); color: var(--texto); }
+
+        /* MODAL 18+ MOBILE */
+        #aviso-idade {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .caixa-aviso {
+            width: 100%; background: #111; padding: 30px 20px; border-radius: 8px; 
+            border: 1px solid var(--borda); text-align: center;
+        }
+        .btn-confirmar { 
+            background: var(--destaque); color: #000; border: none; padding: 18px; 
+            font-weight: 900; border-radius: 5px; width: 100%; margin-top: 20px; font-size: 16px;
+        }
+
+        /* HEADER MOBILE */
+        header {
+            background: var(--topo); height: 50px; display: flex; align-items: center;
+            padding: 0 10px; border-bottom: 2px solid var(--destaque);
+            position: fixed; width: 100%; top: 0; z-index: 2000;
+        }
+        .menu-toggle { font-size: 24px; color: #fff; margin-right: 12px; }
+        .logo { font-size: 20px; font-weight: 900; color: #fff; text-decoration: none; flex-shrink: 0; }
+        .logo span { background: var(--destaque); color: #000; padding: 0 4px; border-radius: 3px; margin-left: 2px; }
+
+        /* BARRA DE PESQUISA MOBILE (OCUPA O MEIO) */
+        .search-container { flex-grow: 1; display: flex; margin-left: 10px; height: 32px; }
+        .search-container input { 
+            width: 100%; background: #333; border: none; padding: 0 10px; 
+            color: #fff; font-size: 14px; border-radius: 3px 0 0 3px; outline: none;
+        }
+        .search-container button { 
+            background: #444; border: none; padding: 0 10px; border-radius: 0 3px 3px 0;
+            color: #fff; font-size: 12px;
+        }
+
+        /* MENU LATERAL MOBILE */
+        .sidebar {
+            position: fixed; left: -100%; top: 50px; width: 85%;
+            height: calc(100vh - 50px); background: #111; transition: 0.3s;
+            z-index: 1500; overflow-y: auto;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-item { 
+            padding: 15px 20px; border-bottom: 1px solid #222; 
+            color: #fff; text-decoration: none; display: block; font-size: 15px; 
+        }
+
+        /* FILTROS RÁPIDOS (HORIZONTAL SCROLL) */
+        .sub-nav {
+            margin-top: 50px; background: #000; display: flex; 
+            overflow-x: auto; padding: 10px; gap: 8px; border-bottom: 1px solid var(--borda);
+            scrollbar-width: none;
+        }
+        .sub-nav::-webkit-scrollbar { display: none; }
+        .nav-btn { 
+            background: #1a1a1a; color: #fff; padding: 6px 15px; 
+            border-radius: 4px; font-size: 12px; white-space: nowrap; border: 1px solid #333;
+        }
+
+        /* GRID DE VÍDEOS ESTILO CELULAR */
+        main { padding: 5px; }
+        .video-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; /* Um vídeo por linha no celular (estilo original mobile) */
+            gap: 10px; 
+        }
+        .video-card { background: #000; text-decoration: none; display: block; padding-bottom: 10px; border-bottom: 1px solid #111; }
+        
+        .thumb-wrap { 
+            position: relative; width: 100%; aspect-ratio: 16/9; 
+            background: #111; overflow: hidden;
+        }
+        .thumb-wrap img { 
+            width: 100%; height: 100%; object-fit: cover; 
+            filter: blur(20px); transition: 0.3s; 
+        }
+        /* No mobile, o blur sai ao clicar/tocar */
+        .video-card:active img { filter: blur(0px); }
+        
+        .duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); padding: 2px 6px; font-size: 12px; color: #fff; border-radius: 2px; }
+        
+        .info-container { padding: 8px 5px; }
+        .video-title { font-size: 15px; font-weight: bold; color: #fff; margin-bottom: 4px; display: block; }
+        .video-stats { font-size: 12px; color: #888; }
+        .hd-label { color: var(--destaque); font-weight: bold; margin-right: 5px; }
+
+        #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1400; }
+        #overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="aviso-idade">
+        <div class="caixa-aviso">
+            <h2 style="color:#fff">+18 ANOS</h2>
+            <p style="margin-top:10px; font-size: 14px;">Este site é restrito a maiores de idade.</p>
+            <button class="btn-confirmar" onclick="entrar()">ENTRAR</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+        <a href="#" class="logo">XVIDEOS<span>2</span></a>
+        <div class="search-container">
+            <input type="text" id="mSearch" placeholder="Pesquisar...">
+            <button onclick="buscar()">🔍</button>
+        </div>
+    </header>
+
+    <div id="overlay" onclick="toggleMenu()"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <a href="#" class="sidebar-item" onclick="go('/')">🏠 Home</a>
+        <a href="#" class="sidebar-item" onclick="go('/best/2026')">⭐ Melhores Vídeos</a>
+        <a href="#" class="sidebar-item" onclick="go('/categories')">📂 Categorias</a>
+        <a href="#" class="sidebar-item" onclick="go('/channels')">📺 Canais</a>
+        <a href="#" class="sidebar-item" onclick="go('/live')">🔴 Ao Vivo</a>
+        <a href="#" class="sidebar-item" onclick="go('/account/login')">👤 Login / Cadastro</a>
+    </nav>
+
+    <div class="sub-nav">
+        <div class="nav-btn" onclick="go('/')">Recentes</div>
+        <div class="nav-btn" onclick="go('/best')">Mais Vistos</div>
+        <div class="nav-btn" onclick="go('/verified-channels')">Canais</div>
+        <div class="nav-btn" onclick="go('/tags/brasileiro')">Brasileiro</div>
+        <div class="nav-btn" onclick="go('/tags/amador')">Amador</div>
+    </div>
+
+    <main>
+        <div class="video-grid" id="vGrid"></div>
+    </main>
+
+    <script>
+        const base = "https://www.xvideos.com";
+
+        function entrar() { document.getElementById('aviso-idade').style.display = 'none'; render(); }
+        function toggleMenu() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+        function go(p) { window.open(base + p, '_blank'); }
+
+        function buscar() {
+            const q = document.getElementById('mSearch').value;
+            if(q) window.open(`${base}/?k=${encodeURIComponent(q)}`, '_blank');
+        }
+
+        function render() {
+            const grid = document.getElementById('vGrid');
+            const titulos = ["Amador caseiro real", "Brasileira flagrada", "Novinha famosa do zap", "Melhores momentos HD", "Flagra no quarto"];
+            
+            for(let i = 1; i <= 20; i++) {
+                const t = titulos[Math.floor(Math.random()*titulos.length)] + " #" + i;
+                grid.innerHTML += `
+                    <div class="video-card" onclick="window.open('${base}/?k=${encodeURIComponent(t)}', '_blank')">
+                        <div class="thumb-wrap">
+                            <img src="https://picsum.photos/500/280?random=${i}">
+                            <div class="duration">09:1${i}</div>
+                        </div>
+                        <div class="info-container">
+                            <span class="video-title">${t}</span>
+                            <div class="video-stats">
+                                <span class="hd-label">HD</span>
+                                ${(Math.random()*99).toFixed(0)}% • ${(Math.random()*500).toFixed(1)}k views
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Busca no Enter
+        document.getElementById('mSearch').addEventListener('keyup', (e) => { if(e.key === 'Enter') buscar(); });
+    </script>
+</body>
+</html>
